@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="320" viewBox="0 0 880 320" role="img" aria-label="AI slop taxonomy">
+<title>AI slop taxonomy</title>
+<rect width="880" height="320" fill="#ffffff"/>
+<g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#1f2328">
+<rect x="20" y="20" width="200" height="130" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+<text x="36" y="56" font-size="18" font-weight="600">Text</text>
+<text x="36" y="92" font-size="14">stock phrases, filler,</text>
+<text x="36" y="114" font-size="14">dashes, hyphen chains</text>
+<rect x="235" y="20" width="200" height="130" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+<text x="251" y="56" font-size="18" font-weight="600">Tone</text>
+<text x="251" y="92" font-size="14">sycophancy, hedging,</text>
+<text x="251" y="114" font-size="14">empty pleasantries</text>
+<rect x="450" y="20" width="200" height="130" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+<text x="466" y="56" font-size="18" font-weight="600">Hidden</text>
+<text x="466" y="92" font-size="14">zero width chars,</text>
+<text x="466" y="114" font-size="14">odd spaces, tag chars</text>
+<rect x="665" y="20" width="200" height="130" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+<text x="681" y="56" font-size="18" font-weight="600">Code</text>
+<text x="681" y="92" font-size="14">comments, unfinished</text>
+<text x="681" y="114" font-size="14">markers, stub bodies</text>
+<rect x="20" y="170" width="200" height="130" fill="#f6f8fa" stroke="#0969da" stroke-width="2"/>
+<text x="36" y="206" font-size="18" font-weight="600">Images</text>
+<text x="36" y="242" font-size="14">glow, gradients,</text>
+<text x="36" y="264" font-size="14">wide palettes, EXIF</text>
+<rect x="235" y="170" width="200" height="130" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+<text x="251" y="206" font-size="18" font-weight="600">Data</text>
+<text x="251" y="242" font-size="14">model collapse,</text>
+<text x="251" y="264" font-size="14">recursive training</text>
+<rect x="450" y="170" width="200" height="130" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+<text x="466" y="206" font-size="18" font-weight="600">Facts</text>
+<text x="466" y="242" font-size="14">hallucination,</text>
+<text x="466" y="264" font-size="14">invented packages</text>
+<rect x="665" y="170" width="200" height="130" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+<text x="681" y="206" font-size="18" font-weight="600">Web</text>
+<text x="681" y="242" font-size="14">machine translated</text>
+<text x="681" y="264" font-size="14">and spun pages</text>
+</g>
+</svg>

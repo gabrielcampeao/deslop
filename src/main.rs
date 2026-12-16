@@ -1,0 +1,254 @@
+use std::fmt;
+use std::fs;
+use std::io::{self, Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use deslop::code::{self, Language};
+use deslop::finding::Finding;
+use deslop::humanize::humanize;
+use deslop::image::{self, ImageError};
+use deslop::{svg, text};
+
+const USAGE: &str = "deslop finds and removes AI slop markers
+
+usage:
+  deslop check <path>...           report findings, exit 1 when any are found
+  deslop humanize [--write] <path> rewrite prose, print it or write it back
+  deslop humanize -                read prose from stdin, print the result
+  deslop strip <path>...           remove metadata from SVG, PNG and JPEG in place
+  deslop help                      show this text
+  deslop version                   show the version
+
+check reads .md .markdown .txt .rst as prose, source files by extension,
+.svg as vector images and .png .jpg .jpeg as raster images.
+Directories are walked, skipping .git, target and node_modules.";
+
+const SKIPPED_DIRECTORIES: &[&str] = &[".git", "target", "node_modules"];
+
+#[derive(Debug)]
+enum CliError {
+    Usage(String),
+    Io(PathBuf, io::Error),
+    Image(PathBuf, ImageError),
+}
+
+impl fmt::Display for CliError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Usage(message) => write!(formatter, "{message}\n\n{USAGE}"),
+            Self::Io(path, error) => write!(formatter, "{}: {error}", path.display()),
+            Self::Image(path, error) => write!(formatter, "{}: {error}", path.display()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Prose,
+    Source(Language),
+    Vector,
+    Raster,
+}
+
+fn kind_of(path: &Path) -> Option<Kind> {
+    let extension = path.extension()?.to_str()?.to_ascii_lowercase();
+    match extension.as_str() {
+        "md" | "markdown" | "txt" | "rst" => Some(Kind::Prose),
+        "svg" => Some(Kind::Vector),
+        "png" | "jpg" | "jpeg" => Some(Kind::Raster),
+        _ => Language::from_path(path).map(Kind::Source),
+    }
+}
+
+fn main() -> ExitCode {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    match run(&arguments) {
+        Ok(code) => code,
+        Err(error) => {
+            let _ = writeln!(io::stderr(), "deslop: {error}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run(arguments: &[String]) -> Result<ExitCode, CliError> {
+    let Some((command, rest)) = arguments.split_first() else {
+        return Err(CliError::Usage(String::from("missing command")));
+    };
+    match command.as_str() {
+        "check" => check(rest),
+        "humanize" => humanize_command(rest),
+        "strip" => strip(rest),
+        "help" | "--help" | "-h" => {
+            print(USAGE);
+            Ok(ExitCode::SUCCESS)
+        }
+        "version" | "--version" | "-V" => {
+            print(&format!("deslop {}", env!("CARGO_PKG_VERSION")));
+            Ok(ExitCode::SUCCESS)
+        }
+        other => Err(CliError::Usage(format!("unknown command \"{other}\""))),
+    }
+}
+
+fn print(message: &str) {
+    let _ = writeln!(io::stdout(), "{message}");
+}
+
+fn collect(paths: &[String]) -> Result<Vec<PathBuf>, CliError> {
+    if paths.is_empty() {
+        return Err(CliError::Usage(String::from("missing path")));
+    }
+    let mut files = Vec::new();
+    for path in paths {
+        walk(Path::new(path), &mut files)?;
+    }
+    files.sort();
+    Ok(files)
+}
+
+fn walk(path: &Path, files: &mut Vec<PathBuf>) -> Result<(), CliError> {
+    let metadata = fs::metadata(path).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+    if metadata.is_file() {
+        files.push(path.to_path_buf());
+        return Ok(());
+    }
+    let entries = fs::read_dir(path).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+    for entry in entries {
+        let entry = entry.map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+        let child = entry.path();
+        let skipped = child
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| SKIPPED_DIRECTORIES.contains(&name));
+        if skipped {
+            continue;
+        }
+        if child.is_dir() {
+            walk(&child, files)?;
+        } else if kind_of(&child).is_some() {
+            files.push(child);
+        }
+    }
+    Ok(())
+}
+
+fn read_text(path: &Path) -> Result<String, CliError> {
+    fs::read_to_string(path).map_err(|error| CliError::Io(path.to_path_buf(), error))
+}
+
+fn findings_for(path: &Path) -> Result<Vec<Finding>, CliError> {
+    match kind_of(path) {
+        Some(Kind::Prose) => Ok(text::check(&read_text(path)?).findings),
+        Some(Kind::Source(language)) => Ok(code::check(&read_text(path)?, language)),
+        Some(Kind::Vector) => Ok(svg::check(&read_text(path)?)),
+        Some(Kind::Raster) => {
+            let bytes = fs::read(path).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+            let stripped =
+                image::strip(&bytes).map_err(|error| CliError::Image(path.to_path_buf(), error))?;
+            Ok(stripped
+                .removed
+                .into_iter()
+                .map(|block| {
+                    Finding::new(
+                        deslop::finding::Category::Metadata,
+                        1,
+                        1,
+                        block,
+                        "run deslop strip",
+                    )
+                })
+                .collect())
+        }
+        None => Err(CliError::Usage(format!(
+            "unsupported file type: {}",
+            path.display()
+        ))),
+    }
+}
+
+fn check(paths: &[String]) -> Result<ExitCode, CliError> {
+    let files = collect(paths)?;
+    let mut total = 0;
+    let mut stdout = io::stdout().lock();
+    for file in &files {
+        for finding in findings_for(file)? {
+            total += 1;
+            let _ = writeln!(stdout, "{}:{finding}", file.display());
+        }
+    }
+    let noun = if files.len() == 1 { "file" } else { "files" };
+    let _ = writeln!(stdout, "{total} findings in {} {noun}", files.len());
+    Ok(if total == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    })
+}
+
+fn humanize_command(arguments: &[String]) -> Result<ExitCode, CliError> {
+    let (write, target) = match arguments {
+        [flag, path] if flag == "--write" => (true, path),
+        [path] => (false, path),
+        _ => {
+            return Err(CliError::Usage(String::from(
+                "humanize takes one path, or --write and one path",
+            )))
+        }
+    };
+    if target == "-" {
+        if write {
+            return Err(CliError::Usage(String::from("--write needs a file path")));
+        }
+        let mut input = String::new();
+        io::stdin()
+            .read_to_string(&mut input)
+            .map_err(|error| CliError::Io(PathBuf::from("stdin"), error))?;
+        let _ = io::stdout().write_all(humanize(&input).as_bytes());
+        return Ok(ExitCode::SUCCESS);
+    }
+    let path = Path::new(target);
+    let output = humanize(&read_text(path)?);
+    if write {
+        fs::write(path, output).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+    } else {
+        let _ = io::stdout().write_all(output.as_bytes());
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn strip(paths: &[String]) -> Result<ExitCode, CliError> {
+    let files = collect(paths)?;
+    let mut stdout = io::stdout().lock();
+    for file in &files {
+        let summary = match kind_of(file) {
+            Some(Kind::Vector) => {
+                let before = read_text(file)?;
+                let after = svg::strip(&before);
+                let changed = before != after;
+                fs::write(file, after).map_err(|error| CliError::Io(file.clone(), error))?;
+                if changed {
+                    String::from("metadata removed")
+                } else {
+                    String::from("already clean")
+                }
+            }
+            Some(Kind::Raster) => {
+                let bytes = fs::read(file).map_err(|error| CliError::Io(file.clone(), error))?;
+                let stripped =
+                    image::strip(&bytes).map_err(|error| CliError::Image(file.clone(), error))?;
+                fs::write(file, &stripped.bytes)
+                    .map_err(|error| CliError::Io(file.clone(), error))?;
+                if stripped.removed.is_empty() {
+                    String::from("already clean")
+                } else {
+                    format!("removed {}", stripped.removed.join(", "))
+                }
+            }
+            _ => continue,
+        };
+        let _ = writeln!(stdout, "{}: {summary}", file.display());
+    }
+    Ok(ExitCode::SUCCESS)
+}
