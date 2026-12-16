@@ -65,3 +65,13 @@ fn links_tags_and_urls_are_ignored() {
     let input = "<a href=\"#1-quick-start\">Go</a> see [docs](docs/how-it-works.md) or https://x.dev/a-b now.";
     assert_eq!(categories(input).len(), 0);
 }
+
+#[test]
+fn phrase_inside_a_longer_word_is_ignored() {
+    assert_eq!(categories("An unrobust idea.").len(), 0);
+}
+
+#[test]
+fn lone_hyphens_are_not_compounds() {
+    assert_eq!(categories("- item -flag x- y 3-4").len(), 0);
+}

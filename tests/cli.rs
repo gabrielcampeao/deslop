@@ -88,3 +88,35 @@ fn version_prints_crate_version() {
         .unwrap_or_else(|error| unreachable!("{error}"));
     assert!(String::from_utf8_lossy(&output.stdout).contains(env!("CARGO_PKG_VERSION")));
 }
+
+#[test]
+fn control_characters_in_output_are_escaped() {
+    let directory = scratch("escape");
+    let file = directory.join("a.rs");
+    fs::write(&file, "fn a() {}\n// \u{1b}[31mred\n")
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    let output = binary()
+        .arg("check")
+        .arg(&file)
+        .output()
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains('\u{1b}'));
+    assert!(stdout.contains("\\u{1b}"));
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinks_are_not_followed() {
+    let directory = scratch("link");
+    let outside = scratch("outside").join("x.md");
+    fs::write(&outside, "We delve.\n").unwrap_or_else(|error| unreachable!("{error}"));
+    std::os::unix::fs::symlink(&outside, directory.join("x.md"))
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    let output = binary()
+        .arg("check")
+        .arg(&directory)
+        .output()
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    assert_eq!(output.status.code(), Some(0));
+}

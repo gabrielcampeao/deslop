@@ -160,24 +160,25 @@ fn is_removed_element(name: &str) -> bool {
 }
 
 fn skip_element<'a>(text: &'a str, name: &str) -> &'a str {
-    let opening = format!("<{name}");
-    let closing = format!("</{name}");
     let mut depth = 1;
     let mut rest = text;
     while depth > 0 {
-        let next_close = rest.find(&closing);
-        let next_open = rest.find(&opening);
-        match (next_open, next_close) {
-            (Some(open), Some(close)) if open < close => {
-                depth += 1;
-                rest = &rest[open + opening.len()..];
-            }
-            (_, Some(close)) => {
-                depth -= 1;
-                let after = &rest[close..];
-                rest = tag_end(after).map_or("", |end| &after[end + 1..]);
-            }
-            (_, None) => return "",
+        let Some(open) = rest.find('<') else {
+            return "";
+        };
+        let after = &rest[open..];
+        let Some(end) = tag_end(after) else {
+            return "";
+        };
+        let tag = &after[..=end];
+        rest = &after[end + 1..];
+        if tag_name(tag) != name {
+            continue;
+        }
+        if tag.starts_with("</") {
+            depth -= 1;
+        } else if !tag.ends_with("/>") {
+            depth += 1;
         }
     }
     rest

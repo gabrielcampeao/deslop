@@ -64,17 +64,14 @@ fn protected_length(line: &str, index: usize) -> Option<usize> {
             return rest.find('>').map(|close| close + 1);
         }
     }
-    let starts_word = line[..index]
-        .chars()
-        .next_back()
-        .is_none_or(|previous| !previous.is_alphanumeric());
-    if starts_word && (rest.starts_with("http://") || rest.starts_with("https://")) {
+    if rest.starts_with("http://") || rest.starts_with("https://") {
         let end = rest
             .find(|character: char| {
-                character.is_whitespace() || matches!(character, ')' | '>' | '"')
+                character.is_whitespace() || matches!(character, ')' | '>' | '"' | '`')
             })
             .unwrap_or(rest.len());
-        return Some(end);
+        let address = rest[..end].trim_end_matches(['.', ',', ';', ':', '!', '?', '\'']);
+        return Some(address.len());
     }
     None
 }

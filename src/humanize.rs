@@ -51,12 +51,19 @@ pub fn humanize_line(line: &str) -> String {
     if line.trim_end().len() == line.len() {
         output.truncate(output.trim_end().len());
     }
+    if is_fence(&output) && !is_fence(line) || protected_parts(&output) != protected_parts(line) {
+        return line.to_owned();
+    }
     output
 }
 
 fn normalize_characters(text: &str) -> String {
-    let characters: Vec<(usize, char)> = text.char_indices().collect();
-    let mut output = String::with_capacity(text.len());
+    let visible: String = text
+        .chars()
+        .filter(|&character| !is_invisible(character) && !is_emoji(character))
+        .collect();
+    let characters: Vec<(usize, char)> = visible.char_indices().collect();
+    let mut output = String::with_capacity(visible.len());
     for (position, &(_, character)) in characters.iter().enumerate() {
         match character {
             '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}' => output.push('\''),
@@ -75,7 +82,6 @@ fn normalize_characters(text: &str) -> String {
                 }
             }
             space if is_odd_space(space) => output.push(' '),
-            hidden if is_invisible(hidden) || is_emoji(hidden) => {}
             other => output.push(other),
         }
     }
@@ -196,6 +202,7 @@ fn tidy(text: &str, line_start: bool) -> String {
     };
     let (indent, rest) = text.split_at(split);
     let mut output = String::from(indent);
+    let floor = if line_start { indent.len() } else { 1 };
     let mut previous_space = false;
     for character in rest.chars() {
         if character == ' ' {
@@ -207,7 +214,7 @@ fn tidy(text: &str, line_start: bool) -> String {
         }
         previous_space = false;
         if matches!(character, ',' | '.' | ';' | ':' | '!' | '?')
-            && output.len() > indent.len()
+            && output.len() > floor
             && output.ends_with(' ')
         {
             output.pop();
@@ -227,4 +234,12 @@ fn tidy(text: &str, line_start: bool) -> String {
         output.push_str(&body);
     }
     output
+}
+
+fn protected_parts(line: &str) -> Vec<&str> {
+    split_inline_code(line)
+        .into_iter()
+        .filter(|segment| !segment.prose)
+        .map(|segment| segment.text)
+        .collect()
 }

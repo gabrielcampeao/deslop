@@ -70,3 +70,16 @@ fn wide_palette_is_reported() {
         .collect();
     assert_eq!(found, vec![Category::Palette]);
 }
+
+#[test]
+fn nested_and_self_closing_children_do_not_swallow_the_document() {
+    let svg =
+        "<svg><metadata><metadata/><metadatax/><metadata>a</metadata></metadata><rect/></svg>";
+    assert_eq!(strip(svg), "<svg><rect/></svg>");
+}
+
+#[test]
+fn text_after_a_nested_close_stays_removed() {
+    let svg = "<svg><metadata><metadata>a</metadata>leak</metadata><rect/></svg>";
+    assert_eq!(strip(svg), "<svg><rect/></svg>");
+}

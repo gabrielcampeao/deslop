@@ -91,3 +91,9 @@ fn css_double_slash_in_url_is_fine() {
     let source = "a { background: url(http://x/y.png); }\n/* note */\n";
     assert_eq!(categories(source, Language::Css), vec![Category::Comment]);
 }
+
+#[test]
+fn lifetime_before_block_comment_is_not_a_char() {
+    let source = "fn f<'a>(x: &'a/* c */str) {}\n";
+    assert_eq!(categories(source, Language::Rust), vec![Category::Comment]);
+}

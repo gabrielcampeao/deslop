@@ -108,3 +108,8 @@ fn urls_survive_rewrite() {
     let input = "Read https://example.dev/state-of-the-art and [this](a-b.md).";
     assert_eq!(humanize(input), input);
 }
+
+#[test]
+fn dash_after_comma_leaves_one_comma() {
+    assert_eq!(humanize("Fast, \u{2014} cheap."), "Fast, cheap.");
+}
