@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NovaFlow</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: 'Inter', sans-serif; }
+.glow { box-shadow: 0 0 40px rgba(124, 58, 237, 0.6); }
+.hero-title { text-shadow: 0 0 24px #a855f7; }
+.blob { filter: blur(80px); background: radial-gradient(circle, #8b5cf6, transparent); }
+</style>
+</head>
+<body class="bg-slate-950 text-white">
+<header class="fixed w-full backdrop-blur bg-white/10 border-b border-white/10">
+  <nav class="mx-auto max-w-7xl flex justify-between p-4">
+    <span class="font-bold bg-gradient-to-r from-purple-400 to-fuchsia-500 bg-clip-text text-transparent">✨ NovaFlow</span>
+    <input type="search" placeholder="Search..." class="rounded-full px-4 py-2 bg-white/5 border border-white/10">
+  </nav>
+</header>
+<section class="relative py-32 text-center">
+  <div class="blob absolute inset-0"></div>
+  <span class="animate-pulse rounded-full px-3 py-1 bg-indigo-500/20 text-indigo-300">🚀 Now with AI</span>
+  <h1 class="hero-title text-6xl font-bold text-center">Supercharge your workflow</h1>
+  <p class="mx-auto max-w-2xl text-center">The all-in-one, AI-powered platform to unlock the power of your data. Seamless. Effortless. Blazing fast.</p>
+  <a class="glow inline-block mt-8 rounded-2xl px-8 py-4 bg-indigo-500 hover:scale-105 transition-all">Get started for free</a>
+</section>
+<section class="py-32 text-center">
+  <h2 class="text-4xl text-center">Everything you need</h2>
+  <div class="grid grid-cols-3 gap-16 mx-auto max-w-6xl">
+    <div class="rounded-3xl border border-white/10 shadow-2xl p-8 bg-white/5 backdrop-blur">
+      <div class="rounded-2xl border border-purple-500/30 shadow-inner p-4">
+        <div class="rounded-xl ring-1 ring-violet-400/40 p-2 text-center">⚡ Lightning fast</div>
+      </div>
+    </div>
+    <div class="rounded-3xl border border-white/10 shadow-2xl p-8 hover:-translate-y-1 transition-all">
+      <div class="rounded-2xl border border-white/10 p-4 text-center">🔒 Secure by default</div>
+    </div>
+    <div class="rounded-3xl border border-white/10 shadow-2xl p-8">
+      <div class="rounded-2xl shadow-lg p-4 text-center">📊 Powerful dashboard</div>
+    </div>
+  </div>
+</section>
+<section class="py-32 text-center">
+  <p class="text-center">Trusted by thousands of teams worldwide</p>
+</section>
+<section class="py-40 text-center">
+  <div class="rounded-3xl p-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
+    <div class="rounded-3xl bg-slate-950 p-12 shadow-2xl">
+      <h3 class="text-3xl">Pro <span class="animate-bounce">⭐</span> Most popular</h3>
+    </div>
+  </div>
+</section>
+</body>
+</html>

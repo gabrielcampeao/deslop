@@ -1,0 +1,8 @@
+examples/code_slop.py:3:12 unfinished "your_api_key" finish the work or remove the marker
+examples/code_slop.py:7:5 comment "# Fetch the user from the API" delete the comment and let names explain the code
+examples/code_slop.py:9:5 comment "# Return the JSON" delete the comment and let names explain the code
+examples/code_slop.py:14:5 stub "pass" write the real body
+examples/code_slop.py:18:5 comment "# TODO: add validation" delete the comment and let names explain the code
+examples/code_slop.py:18:7 unfinished "TODO" finish the work or remove the marker
+examples/code_slop.py:19:5 stub "raise NotImplementedError" write the real body
+7 findings in 1 file

@@ -37,6 +37,16 @@ Unfinished markers and stubs are matched line by line with word boundaries. The 
 
 `src/svg.rs` checks for metadata and glow markers line by line and collects the palette from hex colors, ignoring numeric entities like `&#123;`. `strip` is a small tag scanner that respects quoted attribute values, drops comments and metadata elements with their children, and removes editor attributes and namespaces. Running it twice gives the same output as running it once.
 
+## Interfaces
+
+`src/ui.rs` runs three passes over HTML, Vue, Svelte, and the interface side of CSS, JSX and TSX:
+
+1. A rule table of lowercase needles with word boundaries. Needles that end in `-` or `:` are prefixes, so `bg-gradient-to-` matches every direction.
+2. Color checks: Tailwind classes that combine a color prefix (`bg-`, `from-`, `ring-` and others) with the purple family, and six digit hex colors whose hue falls between 235 and 300 degrees with enough saturation to read as purple.
+3. A tag stack that marks an element as a card when it has a full border, a ring or a shadow, and reports every card opened inside another card. One sided borders such as `border-b` do not count.
+
+Page level totals then report too many centered blocks, oversized gaps and stock icon references.
+
 ## Raster images
 
 `src/image.rs` parses PNG chunks and JPEG segments without decoding pixels. Every length is bounds checked and a truncated or malformed file is an error, never a panic.

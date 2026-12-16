@@ -15,6 +15,16 @@ pub enum Category {
     Metadata,
     Glow,
     Palette,
+    Shadow,
+    Gradient,
+    Glass,
+    Motion,
+    Radius,
+    Font,
+    Layout,
+    Icons,
+    Nesting,
+    GenericCopy,
 }
 
 impl Category {
@@ -34,6 +44,16 @@ impl Category {
             Self::Metadata => "metadata",
             Self::Glow => "glow",
             Self::Palette => "palette",
+            Self::Shadow => "shadow",
+            Self::Gradient => "gradient",
+            Self::Glass => "glass",
+            Self::Motion => "motion",
+            Self::Radius => "radius",
+            Self::Font => "font",
+            Self::Layout => "layout",
+            Self::Icons => "icons",
+            Self::Nesting => "nesting",
+            Self::GenericCopy => "generic_copy",
         }
     }
 }

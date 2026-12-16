@@ -8,3 +8,4 @@ pub mod lexicon;
 pub mod markdown;
 pub mod svg;
 pub mod text;
+pub mod ui;

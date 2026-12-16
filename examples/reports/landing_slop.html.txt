@@ -1,0 +1,67 @@
+examples/landing_slop.html:1:1 layout "11 centered blocks" align text to a grid; center only the hero
+examples/landing_slop.html:1:1 layout "5 oversized gaps" tighten spacing so content carries the page
+examples/landing_slop.html:8:22 font "inter" pick a typeface with character and pair it on purpose
+examples/landing_slop.html:9:2 glow "glow" drop the glow, let contrast do the work
+examples/landing_slop.html:9:9 shadow "box-shadow" use one subtle shadow level or none
+examples/landing_slop.html:10:15 glow "text-shadow" drop the glow, let contrast do the work
+examples/landing_slop.html:10:37 palette "#a855f7" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:11:9 glow "filter: blur" drop the glow, let contrast do the work
+examples/landing_slop.html:11:41 gradient "radial-gradient" use a flat fill
+examples/landing_slop.html:11:65 palette "#8b5cf6" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:15:29 glass "backdrop-blur" use a solid surface
+examples/landing_slop.html:15:43 glass "bg-white/10" use a solid surface
+examples/landing_slop.html:17:28 gradient "bg-gradient-to-" use a flat fill
+examples/landing_slop.html:17:45 palette "from-purple" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:17:76 gradient "bg-clip-text" use a flat fill
+examples/landing_slop.html:17:107 emoji "✨" use a real icon or plain text
+examples/landing_slop.html:18:5 nesting "<input>" a bordered or shadowed box inside another one; remove one layer
+examples/landing_slop.html:18:80 glass "bg-white/5" use a solid surface
+examples/landing_slop.html:23:16 motion "animate-pulse" animate only what explains a state change
+examples/landing_slop.html:23:53 palette "bg-indigo" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:23:87 emoji "🚀" use a real icon or plain text
+examples/landing_slop.html:24:57 generic_copy "supercharge" say what the product does, with a number or a noun
+examples/landing_slop.html:25:48 generic_copy "all-in-one" say what the product does, with a number or a noun
+examples/landing_slop.html:25:60 generic_copy "ai-powered" say what the product does, with a number or a noun
+examples/landing_slop.html:25:83 generic_copy "unlock the" say what the product does, with a number or a noun
+examples/landing_slop.html:25:114 generic_copy "seamless" say what the product does, with a number or a noun
+examples/landing_slop.html:25:124 generic_copy "effortless" say what the product does, with a number or a noun
+examples/landing_slop.html:25:136 generic_copy "blazing fast" say what the product does, with a number or a noun
+examples/landing_slop.html:26:13 glow "glow" drop the glow, let contrast do the work
+examples/landing_slop.html:26:36 radius "rounded-2xl" pick one small radius and keep it
+examples/landing_slop.html:26:58 palette "bg-indigo" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:26:72 motion "hover:scale-" animate only what explains a state change
+examples/landing_slop.html:26:88 motion "transition-all" animate only what explains a state change
+examples/landing_slop.html:31:17 radius "rounded-3xl" pick one small radius and keep it
+examples/landing_slop.html:31:52 shadow "shadow-2xl" use one subtle shadow level or none
+examples/landing_slop.html:31:67 glass "bg-white/5" use a solid surface
+examples/landing_slop.html:31:78 glass "backdrop-blur" use a solid surface
+examples/landing_slop.html:32:7 nesting "<div>" a bordered or shadowed box inside another one; remove one layer
+examples/landing_slop.html:32:19 radius "rounded-2xl" pick one small radius and keep it
+examples/landing_slop.html:32:38 palette "border-purple" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:32:59 shadow "shadow-inner" use one subtle shadow level or none
+examples/landing_slop.html:33:9 nesting "<div>" a bordered or shadowed box inside another one; remove one layer
+examples/landing_slop.html:33:39 palette "ring-violet" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:33:75 emoji "⚡" use a real icon or plain text
+examples/landing_slop.html:33:77 generic_copy "lightning fast" say what the product does, with a number or a noun
+examples/landing_slop.html:36:17 radius "rounded-3xl" pick one small radius and keep it
+examples/landing_slop.html:36:52 shadow "shadow-2xl" use one subtle shadow level or none
+examples/landing_slop.html:36:67 motion "hover:-translate-y" animate only what explains a state change
+examples/landing_slop.html:36:88 motion "transition-all" animate only what explains a state change
+examples/landing_slop.html:37:7 nesting "<div>" a bordered or shadowed box inside another one; remove one layer
+examples/landing_slop.html:37:19 radius "rounded-2xl" pick one small radius and keep it
+examples/landing_slop.html:37:71 emoji "🔒" use a real icon or plain text
+examples/landing_slop.html:39:17 radius "rounded-3xl" pick one small radius and keep it
+examples/landing_slop.html:39:52 shadow "shadow-2xl" use one subtle shadow level or none
+examples/landing_slop.html:40:7 nesting "<div>" a bordered or shadowed box inside another one; remove one layer
+examples/landing_slop.html:40:19 radius "rounded-2xl" pick one small radius and keep it
+examples/landing_slop.html:40:31 shadow "shadow-lg" use one subtle shadow level or none
+examples/landing_slop.html:40:58 emoji "📊" use a real icon or plain text
+examples/landing_slop.html:45:26 generic_copy "trusted by thousands" say what the product does, with a number or a noun
+examples/landing_slop.html:48:15 radius "rounded-3xl" pick one small radius and keep it
+examples/landing_slop.html:48:31 gradient "bg-gradient-to-" use a flat fill
+examples/landing_slop.html:48:48 palette "from-indigo" purple and indigo are the default of generated UI; pick a brand color
+examples/landing_slop.html:49:17 radius "rounded-3xl" pick one small radius and keep it
+examples/landing_slop.html:49:47 shadow "shadow-2xl" use one subtle shadow level or none
+examples/landing_slop.html:50:45 motion "animate-bounce" animate only what explains a state change
+examples/landing_slop.html:50:61 emoji "⭐" use a real icon or plain text
+66 findings in 1 file

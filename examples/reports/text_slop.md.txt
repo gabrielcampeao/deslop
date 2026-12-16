@@ -1,0 +1,21 @@
+examples/text_slop.md:1:1 sycophancy "Great question!" delete it
+examples/text_slop.md:1:17 filler "In today's digital age" delete it
+examples/text_slop.md:1:41 filler "it's important to note that" delete it
+examples/text_slop.md:1:73 stock_phrase "robust" write "solid"
+examples/text_slop.md:1:86 punctuation "-" split the hyphenated compound
+examples/text_slop.md:1:89 punctuation "-" split the hyphenated compound
+examples/text_slop.md:1:93 punctuation "-" split the hyphenated compound
+examples/text_slop.md:1:107 stock_phrase "leverages" write "uses"
+examples/text_slop.md:1:119 stock_phrase "rich tapestry" write "mix"
+examples/text_slop.md:1:142 punctuation "—" use a comma, a period or "to"
+examples/text_slop.md:1:144 stock_phrase "seamlessly" write "smoothly"
+examples/text_slop.md:3:1 stock_phrase "Furthermore" write "also"
+examples/text_slop.md:3:23 stock_phrase "meticulously" write "carefully"
+examples/text_slop.md:3:36 stock_phrase "delved into" write "explored"
+examples/text_slop.md:3:52 stock_phrase "intricacies" write "details"
+examples/text_slop.md:3:76 hedging "Arguably" delete it
+examples/text_slop.md:3:96 stock_phrase "game changer" write "big shift"
+examples/text_slop.md:3:109 emoji "🚀" remove the emoji
+examples/text_slop.md:5:1 filler "In conclusion" delete it
+examples/text_slop.md:5:16 sycophancy "I hope this helps!" delete it
+20 findings in 1 file

@@ -8,7 +8,7 @@ use deslop::code::{self, Language};
 use deslop::finding::Finding;
 use deslop::humanize::humanize;
 use deslop::image::{self, ImageError};
-use deslop::{svg, text};
+use deslop::{svg, text, ui};
 
 const USAGE: &str = "deslop finds and removes AI slop markers
 
@@ -21,6 +21,7 @@ usage:
   deslop version                   show the version
 
 check reads .md .markdown .txt .rst as prose, source files by extension,
+.html .htm .vue .svelte plus the UI side of .css .jsx .tsx as interfaces,
 .svg as vector images and .png .jpg .jpeg as raster images.
 Directories are walked, skipping .git, target and node_modules.";
 
@@ -47,6 +48,7 @@ impl fmt::Display for CliError {
 enum Kind {
     Prose,
     Source(Language),
+    Markup,
     Vector,
     Raster,
 }
@@ -57,8 +59,20 @@ fn kind_of(path: &Path) -> Option<Kind> {
         "md" | "markdown" | "txt" | "rst" => Some(Kind::Prose),
         "svg" => Some(Kind::Vector),
         "png" | "jpg" | "jpeg" => Some(Kind::Raster),
+        "html" | "htm" | "vue" | "svelte" => Some(Kind::Markup),
         _ => Language::from_path(path).map(Kind::Source),
     }
+}
+
+fn is_interface(path: &Path) -> bool {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            matches!(
+                extension.to_ascii_lowercase().as_str(),
+                "css" | "scss" | "less" | "jsx" | "tsx"
+            )
+        })
 }
 
 fn main() -> ExitCode {
@@ -151,7 +165,16 @@ fn read_text(path: &Path) -> Result<String, CliError> {
 fn findings_for(path: &Path) -> Result<Vec<Finding>, CliError> {
     match kind_of(path) {
         Some(Kind::Prose) => Ok(text::check(&read_text(path)?).findings),
-        Some(Kind::Source(language)) => Ok(code::check(&read_text(path)?, language)),
+        Some(Kind::Source(language)) => {
+            let source = read_text(path)?;
+            let mut findings = code::check(&source, language);
+            if is_interface(path) {
+                findings.extend(ui::check(&source));
+                findings.sort_by_key(|finding| (finding.line, finding.column));
+            }
+            Ok(findings)
+        }
+        Some(Kind::Markup) => Ok(ui::check(&read_text(path)?)),
         Some(Kind::Vector) => Ok(svg::check(&read_text(path)?)),
         Some(Kind::Raster) => {
             let bytes = fs::read(path).map_err(|error| CliError::Io(path.to_path_buf(), error))?;

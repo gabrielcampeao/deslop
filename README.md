@@ -1,19 +1,20 @@
 <div align="center">
   <img src="docs/assets/logo.svg" alt="deslop mark" width="124" height="124" />
   <h1>deslop</h1>
-  <p><strong>Find and remove AI slop in prose, source code, SVG and raster images. One Rust binary, zero dependencies.</strong></p>
+  <p><strong>A study guide and a tool for AI slop: in prose, code, agent loops, landing pages and images. One Rust binary, zero dependencies.</strong></p>
   <p>
-    <a href="Cargo.toml"><img src="https://img.shields.io/badge/release-v1.0.0-0969da?style=flat" alt="Release v1.0.0" /></a>
+    <a href="Cargo.toml"><img src="https://img.shields.io/badge/release-v1.1.0-0969da?style=flat" alt="Release v1.1.0" /></a>
     <a href="Cargo.toml"><img src="https://img.shields.io/badge/rust-1.82%2B-0969da?style=flat" alt="Rust 1.82 or newer" /></a>
     <a href="Cargo.toml"><img src="https://img.shields.io/badge/runtime%20dependencies-0-2da44e?style=flat" alt="Zero runtime dependencies" /></a>
     <a href="Cargo.toml"><img src="https://img.shields.io/badge/clippy-pedantic-0969da?style=flat" alt="clippy pedantic" /></a>
     <a href="Cargo.toml"><img src="https://img.shields.io/badge/unsafe-forbidden-1f2328?style=flat" alt="unsafe forbidden" /></a>
   </p>
   <p>
-    <a href="#5-quick-start">Quickstart</a> ·
-    <a href="#1-pipeline">Architecture</a> ·
-    <a href="#2-what-counts-as-slop">Taxonomy</a> ·
-    <a href="docs/topics.md">Topics</a> ·
+    <a href="#7-quick-start">Quickstart</a> ·
+    <a href="#1-the-guide">Guide</a> ·
+    <a href="#2-pipeline">Architecture</a> ·
+    <a href="#3-what-counts-as-slop">Taxonomy</a> ·
+    <a href="#4-landing-pages">Landing pages</a> ·
     <a href="docs/papers.md">Papers</a> ·
     <a href="docs/how_it_works.md">Internals</a> ·
     <a href="SECURITY.md">Security</a> ·
@@ -25,16 +26,32 @@
 
 `deslop` is a checker and rewriter for the habits language models leave behind. It reads Markdown and plain text, source files in Rust, TypeScript, Python, shell and a dozen more, SVG files, and PNG or JPEG images. Every rule is a plain table or a small state machine you can read in one sitting.
 
-It covers four surfaces:
+The repository has two halves. [docs/guide](docs/guide) is an eight chapter study of the subject with sources for every claim. `src/` is a tool that finds and fixes the mechanical part of it.
+
+The tool covers five surfaces:
 
 * **Prose:** stock vocabulary measured in real papers (`delve`, `showcase`, `meticulous`), filler openers, sycophancy, hedging, em and en dashes, hyphen chains, curly quotes, the single character ellipsis, emoji, zero width and bidi characters, and Unicode tag smuggling.
 * **Rewrite:** `deslop humanize` swaps stock words for plain ones with matching case, deletes filler and flattery, fixes the comma and capital letter that deletion leaves behind, and never touches inline code, fenced code, indentation or line endings.
 * **Code:** comments of every kind, unfinished markers, `todo!()` and `unimplemented!()` bodies, Python `pass` stubs, sample keys and lorem ipsum. A lexer per language family keeps `"http://x"` and raw strings from counting as comments.
+* **Interfaces:** the generated landing page look in HTML, CSS, JSX, TSX, Vue and Svelte: purple and indigo, gradients, glow, shadow stacks, glassmorphism, cards nested in cards, oversized radius, hover theater, pulse badges, stock fonts, emoji icons, centered everything, oversized gaps and generic marketing copy.
 * **Images:** glow, blur, shadows, gradients and wide palettes in SVG, plus metadata removal for SVG editor data, PNG text and EXIF chunks, and JPEG EXIF, XMP, IPTC and comment segments.
 
 The repository follows its own rules. Its source has no comments, its docs pass `deslop check`, and its images carry no metadata. `scripts/ci-local.sh` proves all three on every run.
 
-## 1. Pipeline
+## 1. The guide
+
+| Chapter | Covers |
+| --- | --- |
+| [1. What slop is](docs/guide/01_what_slop_is.md) | Definition, why models converge on the same output, why it matters beyond taste |
+| [2. Text](docs/guide/02_text.md) | Vocabulary, filler, sycophancy, typography, rhythm, how to write without them |
+| [3. Code](docs/guide/03_code.md) | Comments, stubs, duplication, fake tests, Pearce, Perry, DORA, GitClear, METR |
+| [4. Agents and harnesses](docs/guide/04_agents_and_harnesses.md) | Reward hacking, false completion, judge bias, context rot, benchmark illusions, controls |
+| [5. UI and landing pages](docs/guide/05_ui_and_landing_pages.md) | The generated landing page tell by tell, why it happens, how to brief, a checklist |
+| [6. Images](docs/guide/06_images.md) | Visual tells, hidden metadata, rules for diagrams |
+| [7. Prevention](docs/guide/07_prevention.md) | Specs, examples, negative constraints, prompt snippets for prose, code and UI |
+| [8. Steering and monitoring](docs/guide/08_steering_and_monitoring.md) | Checkpoints, mutation score, property tests, held out evals, trajectory monitors |
+
+## 2. Pipeline
 
 ![deslop pipeline](docs/assets/architecture.svg)
 
@@ -45,9 +62,10 @@ The repository follows its own rules. Its source has no comments, its docs pass 
 | 3. Prose check | Characters, then lexicon matches with word boundaries, longest match first | `src/text.rs`, `src/lexicon.rs` |
 | 4. Rewrite | Normalize characters, replace or delete phrases, tidy spacing and case | `src/humanize.rs` |
 | 5. Code check | Five state lexer, marker and stub scan | `src/code.rs` |
-| 6. Images | SVG lint and strip, PNG and JPEG block level metadata removal | `src/svg.rs`, `src/image.rs` |
+| 6. Interfaces | Rule table, purple hue test, tag stack for nested cards, page level totals | `src/ui.rs` |
+| 7. Images | SVG lint and strip, PNG and JPEG block level metadata removal | `src/svg.rs`, `src/image.rs` |
 
-## 2. What counts as slop
+## 3. What counts as slop
 
 ![AI slop taxonomy](docs/assets/taxonomy.svg)
 
@@ -65,11 +83,43 @@ The repository follows its own rules. Its source has no comments, its docs pass 
 | Stubs | `todo!()`, `pass` | `stub` | reported |
 | Image metadata | EXIF, XMP, `<metadata>`, editor namespaces | `metadata` | stripped |
 | Glow | blur, drop shadow, gradients | `glow` | reported |
-| Palette | more than five hex colors in one SVG | `palette` | reported |
+| Palette | more than five hex colors in one SVG, purple family classes and hex colors in UI | `palette` | reported |
+| Shadow stacks | `box-shadow`, `shadow-2xl`, inner shadows | `shadow` | reported |
+| Gradients | `linear-gradient`, `bg-gradient-to-r`, `bg-clip-text` | `gradient` | reported |
+| Glass | `backdrop-blur`, `bg-white/10` | `glass` | reported |
+| Nested cards | bordered or shadowed box inside another | `nesting` | reported |
+| Motion | `animate-pulse`, `hover:scale-105`, `transition-all` | `motion` | reported |
+| Radius | `rounded-2xl`, `rounded-3xl` | `radius` | reported |
+| Typography | Inter, Roboto, Poppins, Arial, Montserrat | `font` | reported |
+| Layout | more than six centered blocks, more than four oversized gaps | `layout` | reported |
+| Icons | more than eight stock icon references | `icons` | reported |
+| Marketing copy | `supercharge`, `all-in-one`, `blazing fast` | `generic_copy` | reported |
 
-The long version, with the reason behind each family, is in [docs/topics.md](docs/topics.md).
+The long version, with the reason behind each family, is in [docs/guide](docs/guide).
 
-## 3. Research behind the rules
+## 4. Landing pages
+
+![Generated landing page anatomy](docs/assets/landing_anatomy.svg)
+
+[examples/landing_slop.html](examples/landing_slop.html) is a page built the way an unguided model builds one. [examples/landing_clean.html](examples/landing_clean.html) sells a product with the same amount of markup and none of the tells. Both reports are real output, stored in [examples/reports](examples/reports):
+
+| Category | Findings in the slop page |
+| --- | --- |
+| `radius` | 9 |
+| `generic_copy` | 9 |
+| `palette` | 8 |
+| `shadow` | 7 |
+| `motion` | 6 |
+| `emoji` | 6 |
+| `nesting` | 5 |
+| `glass` | 5 |
+| `gradient` | 4 |
+| `glow` | 4 |
+| `layout` | 2 |
+| `font` | 1 |
+| **Total** | **66** (clean page: 0) |
+
+## 5. Research behind the rules
 
 ![Papers timeline](docs/assets/papers_timeline.svg)
 
@@ -81,11 +131,15 @@ Every rule traces back to published work. [docs/papers.md](docs/papers.md) has t
 * **Code:** Pearce et al. 2021 (`2108.09293`) and Perry et al. 2022 (`2211.03622`) on insecure assistant code and misplaced confidence.
 * **Detection limits:** watermarks (`2301.10226`), DetectGPT (`2301.11305`), paraphrase attacks (`2303.11156`), detector bias against non native writers (`2304.02819`).
 * **Collapse:** Shumailov et al. (`2305.17493`, Nature 2024), Alemohammad et al. (`2307.01850`), Gerstgrasser et al. (`2404.01413`), Thompson et al. (`2401.05749`).
+* **Agents and harnesses:** METR on reward hacking (2025), specification gaming (Krakovna et al. 2020), judge bias (`2306.05685`), self correction limits (`2310.01798`), lost in the middle (`2307.03172`), sycophancy to subterfuge (`2406.10162`), chain of thought monitoring (`2503.11926`), `SWE-bench` patch validity (`2503.15223`).
+* **Productivity and delivery:** METR developer study (`2507.09089`), DORA 2024 and 2025, GitClear 2025.
+* **Interfaces:** Anthropic's frontend aesthetics guidance, and why every generated button is indigo.
+* **Homogenization:** Kirk et al. (`2310.06452`), Padmakumar and He (`2309.05196`), Doshi and Hauser (Science Advances 2024).
 * **Degeneration and framing:** Holtzman et al. 2019 (`1904.09751`), Bender et al. 2021.
 
 deslop does not try to guess who wrote a text. Detectors fail under paraphrase and punish non native writers, so the tool only points at patterns that make text worse whoever typed it.
 
-## 4. Example run
+## 6. Example run
 
 ```text
 $ deslop check notes.md
@@ -110,7 +164,7 @@ docs/assets/architecture.svg: already clean
 photo.jpg: removed APP1 EXIF or XMP, COM
 ```
 
-## 5. Quick start
+## 7. Quick start
 
 ```bash
 cargo build --release
@@ -127,7 +181,7 @@ cargo build --release
 | `deslop humanize -` | Read stdin, write stdout | 0, or 2 on error |
 | `deslop strip <path>...` | Remove metadata from SVG, PNG and JPEG in place | 0, or 2 on error |
 
-## 6. Using it with an AI assistant
+## 8. Using it with an AI assistant
 
 Put deslop at the end of the loop, not the start:
 
@@ -138,7 +192,7 @@ Put deslop at the end of the loop, not the start:
 
 A rule worth pasting into an assistant's instructions: no comments in code, no unfinished markers, no em dashes, no hyphen chains, no emoji, no flattery, plain words over fancy ones, and every image flat with metadata stripped.
 
-## 7. Quality gates
+## 9. Quality gates
 
 ```bash
 bash scripts/ci-local.sh
@@ -148,16 +202,18 @@ bash scripts/ci-local.sh
 | --- | --- |
 | Format | `cargo fmt --check` |
 | Lint | `cargo clippy --all-targets -- -D warnings` with `pedantic`, `unwrap_used`, `expect_used`, `panic` |
-| Tests | `cargo test`, 53 tests over prose, rewrite, code lexer, SVG, PNG, JPEG and the CLI |
-| Self check | `deslop check src docs README.md` must return 0 |
+| Tests | `cargo test`, 67 tests over prose, rewrite, code lexer, interfaces, SVG, PNG, JPEG and the CLI |
+| Self check | `deslop check` on source, tests, docs and the clean example must return 0 |
 
-## 8. Layout
+## 10. Layout
 
 | Path | Contents |
 | --- | --- |
 | `src/` | Library modules and the CLI |
 | `tests/` | Integration tests, one file per module plus the CLI |
-| `docs/topics.md` | Every slop family with causes and fixes |
+| `docs/guide/` | Eight chapter study guide |
+| `docs/topics.md` | Guide index |
+| `examples/` | Slop and clean samples for text, code and landing pages, with real reports |
 | `docs/papers.md` | Annotated bibliography mapped to modules |
 | `docs/how_it_works.md` | Internals and design choices |
 | `docs/assets/` | Flat SVG diagrams, no metadata |
