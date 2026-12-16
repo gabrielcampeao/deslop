@@ -279,14 +279,46 @@ fn printable(text: &str) -> String {
 }
 
 fn replace_file(path: &Path, contents: &[u8]) -> Result<(), CliError> {
+    let io_error = |error| CliError::Io(path.to_path_buf(), error);
+    let permissions = fs::metadata(path).map_err(io_error)?.permissions();
     let name = path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let temporary = path.with_file_name(format!(".{name}.deslop.{}", std::process::id()));
-    fs::write(&temporary, contents).map_err(|error| CliError::Io(temporary.clone(), error))?;
-    fs::rename(&temporary, path).map_err(|error| {
+    let (temporary, mut handle) = create_temporary(path, &name)?;
+    let written = handle
+        .write_all(contents)
+        .and_then(|()| handle.sync_all())
+        .and_then(|()| fs::set_permissions(&temporary, permissions));
+    drop(handle);
+    let result = written.and_then(|()| fs::rename(&temporary, path));
+    if result.is_err() {
         let _ = fs::remove_file(&temporary);
-        CliError::Io(path.to_path_buf(), error)
-    })
+    }
+    result.map_err(io_error)
+}
+
+fn create_temporary(path: &Path, name: &str) -> Result<(PathBuf, fs::File), CliError> {
+    let seed = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos());
+    for attempt in 0..64_u32 {
+        let candidate = path.with_file_name(format!(
+            ".{name}.deslop.{}.{seed:x}.{attempt}",
+            std::process::id()
+        ));
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(handle) => return Ok((candidate, handle)),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(CliError::Io(candidate, error)),
+        }
+    }
+    Err(CliError::Io(
+        path.to_path_buf(),
+        io::Error::new(io::ErrorKind::AlreadyExists, "no free temporary name"),
+    ))
 }
