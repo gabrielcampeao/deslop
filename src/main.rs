@@ -109,7 +109,11 @@ fn collect(paths: &[String]) -> Result<Vec<PathBuf>, CliError> {
 }
 
 fn walk(path: &Path, files: &mut Vec<PathBuf>) -> Result<(), CliError> {
-    let metadata = fs::metadata(path).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+    let metadata =
+        fs::symlink_metadata(path).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+    if metadata.file_type().is_symlink() {
+        return Ok(());
+    }
     if metadata.is_file() {
         files.push(path.to_path_buf());
         return Ok(());
@@ -125,7 +129,13 @@ fn walk(path: &Path, files: &mut Vec<PathBuf>) -> Result<(), CliError> {
         if skipped {
             continue;
         }
-        if child.is_dir() {
+        let file_type = entry
+            .file_type()
+            .map_err(|error| CliError::Io(child.clone(), error))?;
+        if file_type.is_symlink() {
+            continue;
+        }
+        if file_type.is_dir() {
             walk(&child, files)?;
         } else if kind_of(&child).is_some() {
             files.push(child);
@@ -175,7 +185,8 @@ fn check(paths: &[String]) -> Result<ExitCode, CliError> {
     for file in &files {
         for finding in findings_for(file)? {
             total += 1;
-            let _ = writeln!(stdout, "{}:{finding}", file.display());
+            let line = format!("{}:{finding}", file.display());
+            let _ = writeln!(stdout, "{}", printable(&line));
         }
     }
     let noun = if files.len() == 1 { "file" } else { "files" };
@@ -211,7 +222,7 @@ fn humanize_command(arguments: &[String]) -> Result<ExitCode, CliError> {
     let path = Path::new(target);
     let output = humanize(&read_text(path)?);
     if write {
-        fs::write(path, output).map_err(|error| CliError::Io(path.to_path_buf(), error))?;
+        replace_file(path, output.as_bytes())?;
     } else {
         let _ = io::stdout().write_all(output.as_bytes());
     }
@@ -227,7 +238,7 @@ fn strip(paths: &[String]) -> Result<ExitCode, CliError> {
                 let before = read_text(file)?;
                 let after = svg::strip(&before);
                 let changed = before != after;
-                fs::write(file, after).map_err(|error| CliError::Io(file.clone(), error))?;
+                replace_file(file, after.as_bytes())?;
                 if changed {
                     String::from("metadata removed")
                 } else {
@@ -238,8 +249,7 @@ fn strip(paths: &[String]) -> Result<ExitCode, CliError> {
                 let bytes = fs::read(file).map_err(|error| CliError::Io(file.clone(), error))?;
                 let stripped =
                     image::strip(&bytes).map_err(|error| CliError::Image(file.clone(), error))?;
-                fs::write(file, &stripped.bytes)
-                    .map_err(|error| CliError::Io(file.clone(), error))?;
+                replace_file(file, &stripped.bytes)?;
                 if stripped.removed.is_empty() {
                     String::from("already clean")
                 } else {
@@ -248,7 +258,35 @@ fn strip(paths: &[String]) -> Result<ExitCode, CliError> {
             }
             _ => continue,
         };
-        let _ = writeln!(stdout, "{}: {summary}", file.display());
+        let line = format!("{}: {summary}", file.display());
+        let _ = writeln!(stdout, "{}", printable(&line));
     }
     Ok(ExitCode::SUCCESS)
+}
+
+fn printable(text: &str) -> String {
+    text.chars()
+        .flat_map(|character| {
+            let escape = character.is_control() && character != '\t';
+            let shown: Vec<char> = if escape {
+                character.escape_default().collect()
+            } else {
+                vec![character]
+            };
+            shown
+        })
+        .collect()
+}
+
+fn replace_file(path: &Path, contents: &[u8]) -> Result<(), CliError> {
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let temporary = path.with_file_name(format!(".{name}.deslop.{}", std::process::id()));
+    fs::write(&temporary, contents).map_err(|error| CliError::Io(temporary.clone(), error))?;
+    fs::rename(&temporary, path).map_err(|error| {
+        let _ = fs::remove_file(&temporary);
+        CliError::Io(path.to_path_buf(), error)
+    })
 }

@@ -52,7 +52,7 @@ fn segment(marker: u8, data: &[u8]) -> Vec<u8> {
 #[test]
 fn jpeg_exif_and_comment_are_dropped_and_scan_is_kept() {
     let jfif = segment(0xE0, b"JFIF\0");
-    let icc = segment(0xE2, b"ICC");
+    let icc = segment(0xE2, b"ICC_PROFILE\0x");
     let scan = [0xFF, 0xDA, 0x00, 0x02, 0x11, 0x22, 0xFF, 0xD9];
     let mut dirty = vec![0xFF, 0xD8];
     dirty.extend(&jfif);
@@ -80,4 +80,25 @@ fn jpeg_with_bad_length_is_malformed() {
         strip(&[0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x01]),
         Err(ImageError::Malformed)
     );
+}
+
+#[test]
+fn jpeg_trailer_after_end_is_dropped() {
+    let mut dirty = vec![0xFF, 0xD8];
+    dirty.extend(segment(0xE0, b"JFIF\0"));
+    dirty.extend([0xFF, 0xDA, 0x00, 0x02, 0x11, 0xFF, 0x00, 0x22, 0xFF, 0xD9]);
+    dirty.extend(b"hidden trailer");
+    let result = strip(&dirty).unwrap_or_else(|error| unreachable!("{error}"));
+    assert!(result.bytes.ends_with(&[0x22, 0xFF, 0xD9]));
+}
+
+#[test]
+fn jpeg_mpf_in_app2_and_foreign_app0_are_dropped() {
+    let mut dirty = vec![0xFF, 0xD8];
+    dirty.extend(segment(0xE0, b"OTHER"));
+    dirty.extend(segment(0xE2, b"MPF\0data"));
+    dirty.extend([0xFF, 0xD9]);
+    let result = strip(&dirty).unwrap_or_else(|error| unreachable!("{error}"));
+    assert_eq!(result.bytes, vec![0xFF, 0xD8, 0xFF, 0xD9]);
+    assert_eq!(result.removed.len(), 2);
 }

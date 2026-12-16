@@ -85,8 +85,30 @@ fn jpeg_marker_name(marker: u8) -> String {
     }
 }
 
-fn is_jpeg_metadata(marker: u8) -> bool {
-    marker == 0xFE || ((0xE1..=0xEF).contains(&marker) && marker != 0xE2 && marker != 0xEE)
+fn is_jpeg_metadata(marker: u8, payload: &[u8]) -> bool {
+    match marker {
+        0xE0 => !(payload.starts_with(b"JFIF\0") || payload.starts_with(b"JFXX\0")),
+        0xE2 => !payload.starts_with(b"ICC_PROFILE\0"),
+        0xEE => !payload.starts_with(b"Adobe"),
+        0xE1..=0xEF | 0xFE => true,
+        _ => false,
+    }
+}
+
+fn entropy_end(bytes: &[u8], start: usize) -> Result<usize, ImageError> {
+    let mut index = start;
+    loop {
+        let offset = bytes
+            .get(index..)
+            .and_then(|rest| rest.iter().position(|&byte| byte == 0xFF))
+            .ok_or(ImageError::Truncated)?;
+        index += offset;
+        match bytes.get(index + 1) {
+            None => return Err(ImageError::Truncated),
+            Some(0x00 | 0xD0..=0xD7 | 0xFF) => index += 1,
+            Some(_) => return Ok(index),
+        }
+    }
 }
 
 fn strip_jpeg(bytes: &[u8]) -> Result<Stripped, ImageError> {
@@ -114,11 +136,11 @@ fn strip_jpeg(bytes: &[u8]) -> Result<Stripped, ImageError> {
                 });
             }
             0xDA => {
-                output.extend_from_slice(&bytes[index..]);
-                return Ok(Stripped {
-                    bytes: output,
-                    removed,
-                });
+                let length = read_u16(bytes, index + 2)?;
+                let header_end = index + 2 + length;
+                let end = entropy_end(bytes, header_end)?;
+                output.extend_from_slice(bytes.get(index..end).ok_or(ImageError::Truncated)?);
+                index = end;
             }
             0x01 | 0xD0..=0xD7 => {
                 output.extend_from_slice(&[0xFF, marker]);
@@ -131,7 +153,7 @@ fn strip_jpeg(bytes: &[u8]) -> Result<Stripped, ImageError> {
                 }
                 let end = index + 2 + length;
                 let segment = bytes.get(index..end).ok_or(ImageError::Truncated)?;
-                if is_jpeg_metadata(marker) {
+                if is_jpeg_metadata(marker, &segment[4..]) {
                     removed.push(jpeg_marker_name(marker));
                 } else {
                     output.extend_from_slice(segment);

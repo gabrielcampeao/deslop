@@ -148,7 +148,7 @@ bash scripts/ci-local.sh
 | --- | --- |
 | Format | `cargo fmt --check` |
 | Lint | `cargo clippy --all-targets -- -D warnings` with `pedantic`, `unwrap_used`, `expect_used`, `panic` |
-| Tests | `cargo test`, 51 tests over prose, rewrite, code lexer, SVG, PNG, JPEG and the CLI |
+| Tests | `cargo test`, 53 tests over prose, rewrite, code lexer, SVG, PNG, JPEG and the CLI |
 | Self check | `deslop check src docs README.md` must return 0 |
 
 ## 8. Layout
