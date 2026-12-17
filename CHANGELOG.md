@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* `humanize` now cleans prose next to a bare URL instead of leaving the whole line untouched.
+
 ## 1.2.0 (2026-12-17)
 
 * `check --json` prints one JSON object per finding for CI and agents.

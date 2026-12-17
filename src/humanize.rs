@@ -37,13 +37,25 @@ fn split_ending(line: &str) -> (&str, &str) {
 
 #[must_use]
 pub fn humanize_line(line: &str) -> String {
+    let protected = protected_parts(line);
     let mut output = String::with_capacity(line.len());
     for segment in split_inline_code(line) {
         if segment.prose {
             let line_start = segment.offset == 0;
             let normalized = normalize_characters(segment.text);
-            let rewritten = replace_phrases(&normalized, line_start);
-            output.push_str(&tidy(&rewritten, line_start));
+            let rewritten = tidy(&replace_phrases(&normalized, line_start), line_start);
+            let tail = &line[segment.offset + segment.text.len()..];
+            let keeps = |candidate: &str| {
+                protected_parts(&format!("{output}{candidate}{tail}")) == protected
+            };
+            let chosen = if keeps(&rewritten) {
+                rewritten
+            } else if keeps(&normalized) {
+                normalized
+            } else {
+                segment.text.to_owned()
+            };
+            output.push_str(&chosen);
         } else {
             output.push_str(segment.text);
         }

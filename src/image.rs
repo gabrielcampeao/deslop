@@ -28,6 +28,7 @@ pub struct Stripped {
     pub removed: Vec<String>,
 }
 
+#[doc = "Removes metadata from a PNG or JPEG image.\n\n# Errors\n\nReturns `ImageError::UnknownFormat` for any other format, and `Truncated` or `Malformed` when the image structure is broken."]
 pub fn strip(bytes: &[u8]) -> Result<Stripped, ImageError> {
     if bytes.starts_with(PNG_SIGNATURE) {
         strip_png(bytes)

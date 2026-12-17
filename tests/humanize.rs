@@ -148,3 +148,12 @@ fn dropped_mark_keeps_output_stable() {
         "Read http://x.y. 0 more"
     );
 }
+
+#[test]
+fn prose_after_a_bare_url_is_still_cleaned() {
+    let once = deslop::humanize::humanize_line("see http://:\u{202f};d now");
+    assert!(!once.contains('\u{202f}'), "{once:?}");
+    let twice = deslop::humanize::humanize_line("x http://, \u{2026}0");
+    assert!(!twice.contains('\u{2026}'), "{twice:?}");
+    assert!(twice.starts_with("x http://,"), "{twice:?}");
+}
