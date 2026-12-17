@@ -253,7 +253,7 @@ fn json_string(text: &str) -> String {
             '\n' => output.push_str("\\n"),
             '\r' => output.push_str("\\r"),
             '\t' => output.push_str("\\t"),
-            control if u32::from(control) < 0x20 || control == '\u{7f}' => {
+            control if is_unsafe_to_print(control) => {
                 let _ = write!(output, "\\u{:04x}", u32::from(control));
             }
             other => output.push(other),
@@ -329,10 +329,14 @@ fn strip(paths: &[String]) -> Result<ExitCode, CliError> {
     Ok(ExitCode::SUCCESS)
 }
 
+fn is_unsafe_to_print(character: char) -> bool {
+    character.is_control() || matches!(character, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+}
+
 fn printable(text: &str) -> String {
     text.chars()
         .flat_map(|character| {
-            let escape = character.is_control() && character != '\t';
+            let escape = character != '\t' && is_unsafe_to_print(character);
             let shown: Vec<char> = if escape {
                 character.escape_default().collect()
             } else {

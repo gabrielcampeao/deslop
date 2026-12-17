@@ -159,3 +159,34 @@ fn check_json_prints_nothing_when_clean() {
     assert_eq!(run.status.code(), Some(0));
     assert_eq!(run.stdout, Vec::<u8>::new());
 }
+
+#[test]
+fn check_json_escapes_c1_and_bidi_controls() {
+    let directory = scratch("json_controls");
+    let dirty = directory.join("a\u{9b}b\u{202e}c.md");
+    fs::write(&dirty, "We delve deeper.\n").unwrap_or_else(|error| unreachable!("{error}"));
+    let run = binary()
+        .args(["check", "--json"])
+        .arg(&dirty)
+        .output()
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    let text = String::from_utf8_lossy(&run.stdout);
+    assert!(!text.contains('\u{9b}'));
+    assert!(!text.contains('\u{202e}'));
+    assert!(text.contains("a\\u009bb\\u202ec.md"));
+}
+
+#[test]
+fn check_text_escapes_bidi_overrides_in_paths() {
+    let directory = scratch("text_bidi");
+    let dirty = directory.join("a\u{202e}c.md");
+    fs::write(&dirty, "We delve deeper.\n").unwrap_or_else(|error| unreachable!("{error}"));
+    let run = binary()
+        .arg("check")
+        .arg(&dirty)
+        .output()
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    let text = String::from_utf8_lossy(&run.stdout);
+    assert!(!text.contains('\u{202e}'));
+    assert!(text.contains("a\\u{202e}c.md"));
+}
