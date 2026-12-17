@@ -213,6 +213,16 @@ fn tidy(text: &str, line_start: bool) -> String {
             continue;
         }
         previous_space = false;
+        if character == ')' && close_empty_parenthesis(&mut output, indent.len()) {
+            continue;
+        }
+        if matches!(character, ',' | '.' | ';' | ':' | '!' | '?')
+            && output.ends_with(' ')
+            && output.trim_end_matches(' ').ends_with(['.', '!', '?'])
+        {
+            previous_space = true;
+            continue;
+        }
         if matches!(character, ',' | '.' | ';' | ':' | '!' | '?')
             && output.len() > floor
             && output.ends_with(' ')
@@ -234,6 +244,19 @@ fn tidy(text: &str, line_start: bool) -> String {
         output.push_str(&body);
     }
     output
+}
+
+fn close_empty_parenthesis(output: &mut String, keep: usize) -> bool {
+    let inner = output.trim_end_matches(' ');
+    let Some(before) = inner.strip_suffix('(') else {
+        return false;
+    };
+    if !(before.is_empty() || before.ends_with(' ')) {
+        return false;
+    }
+    let kept = before.trim_end_matches(' ').len().max(keep);
+    output.truncate(kept);
+    true
 }
 
 fn protected_parts(line: &str) -> Vec<&str> {

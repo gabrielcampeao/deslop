@@ -113,3 +113,38 @@ fn urls_survive_rewrite() {
 fn dash_after_comma_leaves_one_comma() {
     assert_eq!(humanize("Fast, \u{2014} cheap."), "Fast, cheap.");
 }
+
+#[test]
+fn removed_word_leaves_no_orphan_mark() {
+    assert_eq!(
+        humanize("Docs at https://x.dev. Arguably?"),
+        "Docs at https://x.dev."
+    );
+    assert_eq!(humanize("It works. Certainly!"), "It works.");
+}
+
+#[test]
+fn removed_word_leaves_no_empty_parentheses() {
+    assert_eq!(
+        humanize("Docs at https://x.dev (arguably)."),
+        "Docs at https://x.dev."
+    );
+    assert_eq!(humanize("Use it (arguably) now."), "Use it now.");
+}
+
+#[test]
+fn real_question_marks_stay() {
+    assert_eq!(humanize("Why? Because. Really?!"), "Why? Because. Really?!");
+    assert_eq!(humanize("Wait... what?"), "Wait... what?");
+    assert_eq!(humanize("Call f() now."), "Call f() now.");
+}
+
+#[test]
+fn dropped_mark_keeps_output_stable() {
+    let once = humanize(". ? ");
+    assert_eq!(humanize(&once), once);
+    assert_eq!(
+        humanize("Read http://x.y. Arguably?0 more"),
+        "Read http://x.y. 0 more"
+    );
+}
