@@ -94,6 +94,19 @@ Each entry says what the source found and where it shows up in this repository: 
 
 Industry reports and posts are cited as context. Their numbers come from the publishers and were not reproduced here.
 
-## The word itself
+## Slop as a research subject
 
-Simon Willison popularized `slop` in May 2024 as the name for unrequested, unreviewed model output, the way `spam` names unwanted email. That is the sense used here.
+| Year | Paper | Finding | Where it lands |
+| --- | --- | --- | --- |
+| 2025 | Shaib et al., `Measuring AI "Slop" in Text`, arXiv:2509.19163 | A taxonomy of slop built from expert interviews, with interpretable dimensions for scoring it. Binary slop labels are somewhat subjective but track coherence and relevance. | Category design in `src/finding.rs`; `docs/guide/01_what_slop_is.md` |
+| 2025 | Kommers et al., `Why Slop Matters`, arXiv:2601.06060 | Position paper naming three shared features: superficial competence, asymmetry of effort and mass producibility. | Framing for `docs/guide/01_what_slop_is.md` |
+| 2026 | Shen and Wang, `Detecting AI-Generated Content in Academic Peer Reviews`, arXiv:2602.00319 | About 20% of ICLR reviews and 12% of Nature Communications reviews in 2025 were classified as generated, against almost none before 2022. | Extends the peer review evidence behind `src/lexicon.rs` |
+| 2026 | Baltes, Cheong and Treude, `"An Endless Stream of AI Slop"`, arXiv:2603.27249 | Analysis of 1,154 developer posts. Generated code shifts cost onto reviewers and maintainers, a tragedy of the commons. | `src/code.rs`; `docs/guide/03_code.md` |
+| 2026 | Miklian and Katsos, `"That's AI Slop, You Bot!"`, arXiv:2606.12073 | In 25 million Hacker News and Reddit comments, pejorative accusations rose more than tenfold, and the prose features that separate model text from human text did not predict which human text was accused. | Why deslop reports concrete markers instead of a verdict on authorship |
+| 2026 | Wu et al., `An Empirical Analysis of AI Slop in Music Streaming`, arXiv:2606.18052 | 93% of generated music on Spotify gets few or no plays; distributor policies were inconsistent and detectors were weak. | Context for `docs/guide/06_images.md`: volume without demand |
+| 2026 | Roongta, Gaddipati and Huynh, `SlopBench`, arXiv:2609.33905 | 18 models, 112 tasks, 19,928 outputs. Model rankings shift under different weightings, so the authors report four behaviors separately instead of one score. | Why `deslop check` reports categories, not a single slop score |
+| 2026 | Oh et al., `Science or Slop?`, arXiv:2610.00531 | SciSlopBench pairs 390 generated papers with human ones. Their measures pick the generated paper 85.9% of the time, against 68.7% for Binoculars. | Supports interpretable markers over token statistics |
+
+## A short history
+
+Fluent but empty machine text was a research problem before it had a name: degeneration under likelihood decoding (2019) and the warning that fluency is not understanding (2021). The public release of ChatGPT in late 2022 turned it into a volume problem, and by 2024 excess vocabulary such as `delves` was measurable in scientific abstracts and peer reviews. That year Simon Willison popularized `slop` for unrequested, unreviewed model output, the way `spam` names unwanted email. In 2025 slop became a research subject in its own right, with the first taxonomy and scoring dimensions. In 2026 work moved to benchmarks and field studies: scientific papers, music streaming, peer review, open source maintenance and the social cost of accusing people of using a model. The consistent finding is that slop is cheap to produce and expensive to review, and that concrete, explainable markers hold up better than a single detector score. deslop is built on that conclusion.
