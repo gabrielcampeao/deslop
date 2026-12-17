@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-17)
+
+* `check --json` prints one JSON object per finding for CI and agents.
+* New `unsafe_default` category: a role picker whose default is admin, owner or superuser.
+* Interface copy rules for greeting headers, status filler and `reimagined`; Open Sans joins the stock fonts.
+* `humanize` no longer leaves an orphan `?` or empty parentheses after deleting a phrase.
+* Agent skill in `skills/deslop` with a brief, a screen contract and a check loop.
+
 ## 1.1.0 (2026-12-16)
 
 * `check` covers interfaces: HTML, Vue, Svelte and the UI side of CSS, JSX and TSX.

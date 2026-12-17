@@ -120,3 +120,42 @@ fn symlinks_are_not_followed() {
         .unwrap_or_else(|error| unreachable!("{error}"));
     assert_eq!(output.status.code(), Some(0));
 }
+
+#[test]
+fn check_json_prints_one_object_per_finding() {
+    let directory = scratch("json");
+    let dirty = directory.join("dirty.md");
+    fs::write(&dirty, "We delve deeper.\nCertainly! Fine.\n")
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    let run = binary()
+        .args(["check", "--json"])
+        .arg(&dirty)
+        .output()
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    assert_eq!(run.status.code(), Some(1));
+    let text = String::from_utf8_lossy(&run.stdout);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 2);
+    assert!(lines[0].starts_with("{\"path\":\""));
+    assert!(lines[0].contains("dirty.md\","));
+    let raw = dirty.display().to_string();
+    let escaped = raw.replace('\\', "\\\\");
+    assert!(lines[0].contains(&format!("{{\"path\":\"{escaped}\",")));
+    assert!(lines[0].contains("\"line\":1,\"column\":4,\"category\":\"stock_phrase\""));
+    assert!(lines[1].contains("\"category\":\"sycophancy\""));
+    assert!(lines.iter().all(|line| line.ends_with('}')));
+}
+
+#[test]
+fn check_json_prints_nothing_when_clean() {
+    let directory = scratch("json_clean");
+    let clean = directory.join("clean.md");
+    fs::write(&clean, "We dig deeper.\n").unwrap_or_else(|error| unreachable!("{error}"));
+    let run = binary()
+        .args(["check", "--json"])
+        .arg(&clean)
+        .output()
+        .unwrap_or_else(|error| unreachable!("{error}"));
+    assert_eq!(run.status.code(), Some(0));
+    assert_eq!(run.stdout, Vec::<u8>::new());
+}

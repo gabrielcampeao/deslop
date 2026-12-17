@@ -1,4 +1,4 @@
-use std::fmt;
+use std::fmt::{self, Write as _};
 use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -14,6 +14,7 @@ const USAGE: &str = "deslop finds and removes AI slop markers
 
 usage:
   deslop check <path>...           report findings, exit 1 when any are found
+  deslop check --json <path>...    one JSON object per finding, for CI and agents
   deslop humanize [--write] <path> rewrite prose, print it or write it back
   deslop humanize -                read prose from stdin, print the result
   deslop strip <path>...           remove metadata from SVG, PNG and JPEG in place
@@ -91,7 +92,10 @@ fn run(arguments: &[String]) -> Result<ExitCode, CliError> {
         return Err(CliError::Usage(String::from("missing command")));
     };
     match command.as_str() {
-        "check" => check(rest),
+        "check" => match rest.split_first() {
+            Some((flag, paths)) if flag == "--json" => check(paths, true),
+            _ => check(rest, false),
+        },
         "humanize" => humanize_command(rest),
         "strip" => strip(rest),
         "help" | "--help" | "-h" => {
@@ -201,24 +205,62 @@ fn findings_for(path: &Path) -> Result<Vec<Finding>, CliError> {
     }
 }
 
-fn check(paths: &[String]) -> Result<ExitCode, CliError> {
+fn check(paths: &[String], json: bool) -> Result<ExitCode, CliError> {
     let files = collect(paths)?;
     let mut total = 0;
     let mut stdout = io::stdout().lock();
     for file in &files {
         for finding in findings_for(file)? {
             total += 1;
-            let line = format!("{}:{finding}", file.display());
-            let _ = writeln!(stdout, "{}", printable(&line));
+            let line = if json {
+                json_line(&file.display().to_string(), &finding)
+            } else {
+                printable(&format!("{}:{finding}", file.display()))
+            };
+            let _ = writeln!(stdout, "{line}");
         }
     }
-    let noun = if files.len() == 1 { "file" } else { "files" };
-    let _ = writeln!(stdout, "{total} findings in {} {noun}", files.len());
+    if !json {
+        let noun = if files.len() == 1 { "file" } else { "files" };
+        let _ = writeln!(stdout, "{total} findings in {} {noun}", files.len());
+    }
     Ok(if total == 0 {
         ExitCode::SUCCESS
     } else {
         ExitCode::from(1)
     })
+}
+
+fn json_line(path: &str, finding: &Finding) -> String {
+    format!(
+        "{{\"path\":{},\"line\":{},\"column\":{},\"category\":\"{}\",\"snippet\":{},\"advice\":{}}}",
+        json_string(path),
+        finding.line,
+        finding.column,
+        finding.category,
+        json_string(&finding.snippet),
+        json_string(&finding.advice)
+    )
+}
+
+fn json_string(text: &str) -> String {
+    let mut output = String::with_capacity(text.len() + 2);
+    output.push('"');
+    for character in text.chars() {
+        match character {
+            '"' => output.push_str("\\\""),
+            '\\' => output.push_str("\\\\"),
+            '\n' => output.push_str("\\n"),
+            '\r' => output.push_str("\\r"),
+            '\t' => output.push_str("\\t"),
+            control if u32::from(control) < 0x20 || control == '\u{7f}' => {
+                let _ = write!(output, "\\u{:04x}", u32::from(control));
+            }
+            other => output.push(other),
+        }
+    }
+    output.push('"');
+    output
 }
 
 fn humanize_command(arguments: &[String]) -> Result<ExitCode, CliError> {

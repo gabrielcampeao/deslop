@@ -53,7 +53,7 @@ A generated app screen is done when:
 
 ## After generating: check
 
-1. Run `deslop check <path>` on the markup, styles, prose and code. Fix every finding or state why it stays.
+1. Run `deslop check <path>` on the markup, styles, prose and code. Fix every finding or state why it stays. `deslop check --json` gives one object per finding if you parse the result.
 2. Ask the model: "List what makes this look generated." Fix each item it names.
 3. Fill the brief's extremes into the screen: longest name, largest value, empty state. Fix what breaks.
 4. Swap the product name for a competitor's. If the screen still fits, it says nothing about this product. Revise.

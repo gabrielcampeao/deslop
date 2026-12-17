@@ -108,3 +108,35 @@ fn open_sans_is_a_stock_font() {
     let page = "<style>body { font-family: 'Open Sans', sans-serif; }</style>\n";
     assert!(categories(page).contains(&Category::Font));
 }
+
+fn unsafe_lines(source: &str) -> Vec<usize> {
+    check(source)
+        .into_iter()
+        .filter(|finding| finding.category == Category::UnsafeDefault)
+        .map(|finding| finding.line)
+        .collect()
+}
+
+#[test]
+fn preselected_admin_role_is_unsafe() {
+    let page = "<select name=\"role\">\n<option>Viewer</option>\n<option selected>Admin</option>\n</select>\n";
+    assert_eq!(unsafe_lines(page), vec![3]);
+}
+
+#[test]
+fn admin_as_first_option_is_the_default() {
+    let page = "<select name=\"role\"><option>Admin</option><option>Viewer</option></select>\n";
+    assert_eq!(unsafe_lines(page), vec![1]);
+}
+
+#[test]
+fn checked_owner_radio_is_unsafe() {
+    let page = "<input type=\"radio\" name=\"role\" value=\"owner\" checked>\n";
+    assert_eq!(unsafe_lines(page), vec![1]);
+}
+
+#[test]
+fn safe_role_defaults_pass() {
+    let page = "<select name=\"role\">\n<option selected>Viewer</option>\n<option>Admin</option>\n</select>\n<select><option>Sales rep</option><option>Admin</option></select>\n<input type=\"radio\" value=\"viewer\" checked>\n<input type=\"radio\" value=\"admin\">\n<p>Admins are promoted in settings.</p>\n";
+    assert_eq!(unsafe_lines(page), Vec::<usize>::new());
+}

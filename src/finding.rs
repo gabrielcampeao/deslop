@@ -25,6 +25,7 @@ pub enum Category {
     Icons,
     Nesting,
     GenericCopy,
+    UnsafeDefault,
 }
 
 impl Category {
@@ -54,6 +55,7 @@ impl Category {
             Self::Icons => "icons",
             Self::Nesting => "nesting",
             Self::GenericCopy => "generic_copy",
+            Self::UnsafeDefault => "unsafe_default",
         }
     }
 }

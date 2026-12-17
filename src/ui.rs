@@ -103,6 +103,8 @@ const STOCK_FONTS: &[&str] = &[
 const HUGE_SPACING: &[&str] = &[
     "py-24", "py-32", "py-40", "py-48", "gap-16", "gap-24", "my-32",
 ];
+const PRIVILEGED: &[&str] = &["admin", "administrator", "owner", "superuser"];
+const UNSAFE: &str = "default to the least privileged choice; promote on a separate screen";
 const VOID_ELEMENTS: &[&str] = &[
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",
     "wbr",
@@ -154,6 +156,7 @@ pub fn check(source: &str) -> Vec<Finding> {
     }
     totals(centered, spacing, icons, &mut findings);
     findings.extend(nested_cards(source));
+    findings.extend(unsafe_defaults(source));
     findings.sort_by_key(|finding| (finding.line, finding.column));
     findings
 }
@@ -433,4 +436,88 @@ fn is_card(tag: &str) -> bool {
                     || (token.starts_with("shadow") && token != "shadow-none")
             })
         })
+}
+
+struct Choice {
+    line: usize,
+    column: usize,
+    chosen: bool,
+    privileged: bool,
+}
+
+fn unsafe_defaults(source: &str) -> Vec<Finding> {
+    let lower = source.to_ascii_lowercase();
+    let mut findings = Vec::new();
+    let mut options: Option<Vec<Choice>> = None;
+    let mut cursor = 0;
+    while let Some(open) = lower[cursor..].find('<') {
+        let start = cursor + open;
+        let Some(length) = lower[start..].find('>') else {
+            break;
+        };
+        let tag = &lower[start + 1..start + length];
+        cursor = start + length + 1;
+        let name: String = tag
+            .chars()
+            .take_while(|character| character.is_ascii_alphanumeric() || *character == '/')
+            .collect();
+        let line = lower[..start].matches('\n').count() + 1;
+        let line_start = lower[..start].rfind('\n').map_or(0, |index| index + 1);
+        let column = source[line_start..start].chars().count() + 1;
+        match name.as_str() {
+            "select" => options = Some(Vec::new()),
+            "option" => {
+                if let Some(list) = options.as_mut() {
+                    let label_end = lower[cursor..]
+                        .find('<')
+                        .map_or(lower.len(), |index| cursor + index);
+                    let label = &lower[cursor..label_end];
+                    list.push(Choice {
+                        line,
+                        column,
+                        chosen: find_word(tag, "selected").is_some(),
+                        privileged: privileged(tag) || privileged(label),
+                    });
+                }
+            }
+            "/select" => {
+                if let Some(list) = options.take() {
+                    let default = list
+                        .iter()
+                        .find(|choice| choice.chosen)
+                        .or_else(|| list.first());
+                    if let Some(choice) = default.filter(|choice| choice.privileged) {
+                        findings.push(Finding::new(
+                            Category::UnsafeDefault,
+                            choice.line,
+                            choice.column,
+                            "privileged option is the default",
+                            UNSAFE,
+                        ));
+                    }
+                }
+            }
+            "input" => {
+                let toggle =
+                    find_word(tag, "radio").is_some() || find_word(tag, "checkbox").is_some();
+                if toggle && find_word(tag, "checked").is_some() && privileged(tag) {
+                    findings.push(Finding::new(
+                        Category::UnsafeDefault,
+                        line,
+                        column,
+                        "privileged choice is checked",
+                        UNSAFE,
+                    ));
+                }
+            }
+            _ => {}
+        }
+    }
+    findings
+}
+
+fn privileged(text: &str) -> bool {
+    PRIVILEGED
+        .iter()
+        .any(|word| find_word(text, word).is_some())
 }

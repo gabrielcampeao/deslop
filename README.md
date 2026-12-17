@@ -176,6 +176,7 @@ cargo build --release
 | Command | Effect | Exit code |
 | --- | --- | --- |
 | `deslop check <path>...` | Report findings as `path:line:column category "snippet" advice` | 0 clean, 1 findings, 2 error |
+| `deslop check --json <path>...` | One JSON object per line: `path`, `line`, `column`, `category`, `snippet`, `advice`. No summary line | 0 clean, 1 findings, 2 error |
 | `deslop humanize <path>` | Print the rewritten prose | 0, or 2 on error |
 | `deslop humanize --write <path>` | Rewrite the file in place | 0, or 2 on error |
 | `deslop humanize -` | Read stdin, write stdout | 0, or 2 on error |

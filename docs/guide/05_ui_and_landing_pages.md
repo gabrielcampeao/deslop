@@ -83,4 +83,4 @@ The common cause is missing intent. With no decisions in the prompt, the model f
 
 ## What deslop does here
 
-`src/ui.rs` scans HTML, CSS, JSX, TSX, Vue and Svelte files for the mechanical tells: glow, shadows, gradients, glass, motion, oversized radius, purple family classes and hex colors, stock fonts, emoji, generic copy, app shell filler such as greetings and status lines, too many centered blocks, oversized gaps, too many stock icons, and bordered or shadowed boxes nested inside each other. See [examples/landing_slop.html](../../examples/landing_slop.html) and its report.
+`src/ui.rs` scans HTML, CSS, JSX, TSX, Vue and Svelte files for the mechanical tells: glow, shadows, gradients, glass, motion, oversized radius, purple family classes and hex colors, stock fonts, emoji, generic copy, app shell filler such as greetings and status lines, too many centered blocks, oversized gaps, too many stock icons, bordered or shadowed boxes nested inside each other, and role pickers whose default is a privileged choice such as admin or owner. See [examples/landing_slop.html](../../examples/landing_slop.html) and its report.
