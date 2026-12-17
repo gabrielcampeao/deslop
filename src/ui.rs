@@ -27,6 +27,7 @@ const GLASS: &str = "use a solid surface";
 const MOTION: &str = "animate only what explains a state change";
 const RADIUS: &str = "pick one small radius and keep it";
 const COPY: &str = "say what the product does, with a number or a noun";
+const SHELL: &str = "put the next task on screen, not a greeting or a status line";
 
 const RULES: &[Rule] = &[
     rule("text-shadow", Category::Glow, GLOW),
@@ -79,13 +80,23 @@ const RULES: &[Rule] = &[
     rule("powered by ai", Category::GenericCopy, COPY),
     rule("trusted by thousands", Category::GenericCopy, COPY),
     rule("built for the future", Category::GenericCopy, COPY),
+    rule("reimagined", Category::GenericCopy, COPY),
+    rule("welcome back", Category::GenericCopy, SHELL),
+    rule("all systems operational", Category::GenericCopy, SHELL),
 ];
 
 const PURPLE_FAMILY: &[&str] = &["purple", "violet", "indigo", "fuchsia"];
 const COLOR_PREFIXES: &[&str] = &[
     "bg-", "text-", "from-", "via-", "to-", "border-", "ring-", "shadow-", "fill-", "stroke-",
 ];
-const STOCK_FONTS: &[&str] = &["inter", "roboto", "poppins", "arial", "montserrat"];
+const STOCK_FONTS: &[&str] = &[
+    "inter",
+    "roboto",
+    "poppins",
+    "arial",
+    "montserrat",
+    "open sans",
+];
 const HUGE_SPACING: &[&str] = &[
     "py-24", "py-32", "py-40", "py-48", "gap-16", "gap-24", "my-32",
 ];

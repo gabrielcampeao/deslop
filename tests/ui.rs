@@ -88,3 +88,20 @@ fn needle_followed_by_letters_does_not_match() {
         0
     );
 }
+
+#[test]
+fn app_shell_filler_copy_is_found() {
+    for line in [
+        "<h1>Welcome back, Ana</h1>",
+        "<p>Relationships reimagined</p>",
+        "<span>All systems operational</span>",
+    ] {
+        assert!(categories(line).contains(&Category::GenericCopy), "{line}");
+    }
+}
+
+#[test]
+fn open_sans_is_a_stock_font() {
+    let page = "<style>body { font-family: 'Open Sans', sans-serif; }</style>\n";
+    assert!(categories(page).contains(&Category::Font));
+}

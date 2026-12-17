@@ -49,6 +49,38 @@ Each section of the page is generated as the most likely section for "SaaS landi
 * Is there any gradient, glow, blur or emoji? Remove it unless it carries information.
 * Does every claim have a number or a proper noun?
 
+## Inside the product: dashboards and app screens
+
+The same defaults leak into the screens people use every day, where they cost more than looks. A generated CRM or admin panel tends to open on a dashboard of floating cards: a large greeting with the user's name and an emoji, a motivational tagline, a team member count, a chart with no legend, a card of "AI insights", and a pulsing "All systems operational" badge. The work the user came to do sits at the bottom, inside yet another card.
+
+| Tell | What you see | Fix |
+| --- | --- | --- |
+| Greeting header | `Welcome back, Ana` with an emoji and a subtitle | Open on the task list: what is overdue, what failed, what needs a decision |
+| Vanity metrics on the home screen | Team size, win rate, active deals in big number cards | Keep the dashboard, move it one click away. The home screen shows actions |
+| Rare action in prime space | A bright "Invite team" button on every page | Put it where the team is managed |
+| Hover without a click | Cards that lift and cast a shadow but do nothing when clicked | Hover only on things that respond. Make the whole row the target |
+| Slow decorative motion | Long transitions on static content | Short, or none |
+| Status filler | `All systems operational`, a pulsing dot, a tagline under every heading | Delete. The user knows what a recent deal is |
+| Redundant form help | Label "First name", placeholder "Enter your first name", help text repeating it again | Say it once |
+| Unsafe defaults | Invite form preselects the admin role | Default to the least destructive option. Promote later, on a separate screen |
+| Kanban by reflex | Every list rendered as a board of cards | A table with filters and CSV export is often what the user needs |
+| Overcorrection | Cream background and serif type everywhere to look "not AI" | Another default. Choose from the brief, not against the stereotype |
+
+None of these is a bug. The screen works. The cost is that it looks like every other generated product, buries the urgent work, and tells the client nobody paid attention.
+
+## Write the brief before the prompt
+
+The common cause is missing intent. With no decisions in the prompt, the model fills every gap with the average of its training data. Write these down first, even if the model helps you draft them:
+
+1. **Who uses it.** One persona: a salesperson, an engineer, someone in HR. What they do every day on this screen.
+2. **Hierarchy.** The frequent and urgent actions first. Rare actions one level down.
+3. **Scope.** What the screen has, and what it deliberately does not have.
+4. **Business rules.** What must be prevented. Which defaults protect the user from a costly mistake.
+5. **Realistic data.** Long names, values in the millions, empty states, small screens. A card that only looks good with "John" and "$1,200" is not done.
+6. **References.** Products in the same domain whose information architecture you trust. Copy their order of operations, not their look.
+
+"Modern" is not a direction. Ask the model to interview you until the brief is complete, then hand it the brief and the avoid list. After generation, ask it to list what makes the result look generated, then fix those items.
+
 ## What deslop does here
 
-`src/ui.rs` scans HTML, CSS, JSX, TSX, Vue and Svelte files for the mechanical tells: glow, shadows, gradients, glass, motion, oversized radius, purple family classes and hex colors, stock fonts, emoji, generic copy, too many centered blocks, oversized gaps, too many stock icons, and bordered or shadowed boxes nested inside each other. See [examples/landing_slop.html](../../examples/landing_slop.html) and its report.
+`src/ui.rs` scans HTML, CSS, JSX, TSX, Vue and Svelte files for the mechanical tells: glow, shadows, gradients, glass, motion, oversized radius, purple family classes and hex colors, stock fonts, emoji, generic copy, app shell filler such as greetings and status lines, too many centered blocks, oversized gaps, too many stock icons, and bordered or shadowed boxes nested inside each other. See [examples/landing_slop.html](../../examples/landing_slop.html) and its report.
