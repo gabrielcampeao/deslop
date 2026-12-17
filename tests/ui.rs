@@ -94,6 +94,8 @@ fn app_shell_filler_copy_is_found() {
     for line in [
         "<h1>Welcome back, Ana</h1>",
         "<h1>Good morning, Dana</h1>",
+        "<h2>Good afternoon</h2>",
+        "<p>Good evening, Rui</p>",
         "<p>Relationships reimagined</p>",
         "<span>All systems operational</span>",
     ] {

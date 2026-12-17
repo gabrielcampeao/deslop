@@ -190,7 +190,7 @@ Put deslop at the end of the loop, not the start:
 3. Read what is left. Findings in code mean unfinished work, not style.
 4. Gate merges on `deslop check` returning 0.
 
-For interface work, load the agent skill in [skills/deslop/SKILL.md](skills/deslop/SKILL.md). It makes the assistant write a brief before generating, follow a screen contract, and run `deslop check` after. In a test, two unguided runs of the same CRM prompt produced 48 and 33 findings, a greeting header and an admin option in the invite form; two runs with the skill produced 0 findings each, a task table on the home screen and invites that default to the lowest role.
+For interface work, load the agent skill in [skills/deslop/SKILL.md](skills/deslop/SKILL.md). It makes the assistant write a brief before generating, follow a screen contract, and run `deslop check` after. In a small test (same CRM prompt, two runs per arm, one model), runs with no skill and no checker produced 49 and 34 findings. Runs allowed to call `deslop check` but without the skill fixed everything down to 0, yet kept the win rate cards and an invite form that offers Admin and defaults to Sales rep. Runs with the skill also reached 0, dropped the metric cards from the home screen, and defaulted invites to the lowest role with no admin option. The checker removes the visual tells; the skill changes the structure. Two runs per arm is an anecdote, not a benchmark.
 
 A rule worth pasting into an assistant's instructions: no comments in code, no unfinished markers, no em dashes, no hyphen chains, no emoji, no flattery, plain words over fancy ones, and every image flat with metadata stripped.
 
