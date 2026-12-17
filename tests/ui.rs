@@ -93,6 +93,7 @@ fn needle_followed_by_letters_does_not_match() {
 fn app_shell_filler_copy_is_found() {
     for line in [
         "<h1>Welcome back, Ana</h1>",
+        "<h1>Good morning, Dana</h1>",
         "<p>Relationships reimagined</p>",
         "<span>All systems operational</span>",
     ] {

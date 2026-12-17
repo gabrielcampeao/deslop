@@ -82,6 +82,9 @@ const RULES: &[Rule] = &[
     rule("built for the future", Category::GenericCopy, COPY),
     rule("reimagined", Category::GenericCopy, COPY),
     rule("welcome back", Category::GenericCopy, SHELL),
+    rule("good morning", Category::GenericCopy, SHELL),
+    rule("good afternoon", Category::GenericCopy, SHELL),
+    rule("good evening", Category::GenericCopy, SHELL),
     rule("all systems operational", Category::GenericCopy, SHELL),
 ];
 

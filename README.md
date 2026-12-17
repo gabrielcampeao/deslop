@@ -190,6 +190,8 @@ Put deslop at the end of the loop, not the start:
 3. Read what is left. Findings in code mean unfinished work, not style.
 4. Gate merges on `deslop check` returning 0.
 
+For interface work, load the agent skill in [skills/deslop/SKILL.md](skills/deslop/SKILL.md). It makes the assistant write a brief before generating, follow a screen contract, and run `deslop check` after. In a test, two unguided runs of the same CRM prompt produced 48 and 33 findings, a greeting header and an admin option in the invite form; two runs with the skill produced 0 findings each, a task table on the home screen and invites that default to the lowest role.
+
 A rule worth pasting into an assistant's instructions: no comments in code, no unfinished markers, no em dashes, no hyphen chains, no emoji, no flattery, plain words over fancy ones, and every image flat with metadata stripped.
 
 ## 9. Quality gates
@@ -212,6 +214,7 @@ bash scripts/ci-local.sh
 | `src/` | Library modules and the CLI |
 | `tests/` | Integration tests, one file per module plus the CLI |
 | `docs/guide/` | Eight chapter study guide |
+| `skills/deslop/` | Agent skill: brief, screen contract, check loop |
 | `docs/topics.md` | Guide index |
 | `examples/` | Slop and clean samples for text, code and landing pages, with real reports |
 | `docs/papers.md` | Annotated bibliography mapped to modules |
