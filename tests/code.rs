@@ -97,3 +97,53 @@ fn lifetime_before_block_comment_is_not_a_char() {
     let source = "fn f<'a>(x: &'a/* c */str) {}\n";
     assert_eq!(categories(source, Language::Rust), vec![Category::Comment]);
 }
+
+#[test]
+fn apostrophe_in_plain_text_does_not_hide_comments() {
+    let jsx = "const a = <p>don't stop</p>;\n// first\n";
+    assert_eq!(check(jsx, Language::CStyle).len(), 1);
+
+    let yaml = "name: don't\n# note\n";
+    assert_eq!(check(yaml, Language::Hash).len(), 1);
+
+    let open_quote = "const a = <p>rock 'n roll</p>;\n// second\n";
+    assert_eq!(check(open_quote, Language::CStyle).len(), 1);
+}
+
+#[test]
+fn comment_markers_inside_strings_stay_ignored() {
+    let template = "const s = `a\n// text`;\nconst u = 'a // b';\n";
+    assert_eq!(categories(template, Language::CStyle), []);
+
+    let python = "a = r'x # y'\nb = '''one\n# two'''\n";
+    assert_eq!(categories(python, Language::Hash), []);
+
+    let shell = "echo 'one\n# two'\n";
+    assert_eq!(categories(shell, Language::Hash), []);
+}
+
+#[test]
+fn quotes_next_to_a_word_still_open_a_string() {
+    for source in [
+        "import a from'http://x';\n",
+        "case'//a': break;\n",
+        "case's': f('//a');\n",
+        "const a = 'x\\\r\n// text';\r\n",
+    ] {
+        assert_eq!(categories(source, Language::CStyle), [], "{source}");
+    }
+    for source in ["grep -e'x # y' f\n", "A=pre'\n# x\n'\n", "%q'a # b'\n"] {
+        assert_eq!(categories(source, Language::Hash), [], "{source}");
+    }
+}
+
+#[test]
+fn multiline_strings_of_other_languages_are_not_comments() {
+    for source in [
+        "String s = \"\"\"\n// inside\n\"\"\";\n",
+        "var s = @\"a\n// inside\";\n",
+        "var s = '''\n// inside\n''';\n",
+    ] {
+        assert_eq!(categories(source, Language::CStyle), [], "{source}");
+    }
+}

@@ -112,7 +112,13 @@ fn comments(source: &str, language: Language) -> Vec<Finding> {
             }
             State::Text { quote, triple } => {
                 if current == '\\' {
-                    step = 2;
+                    step = if next == Some('\r') { 3 } else { 2 };
+                } else if current == '\n'
+                    && language == Language::CStyle
+                    && quote == '\''
+                    && !triple
+                {
+                    state = State::Code;
                 } else if current == quote {
                     if !triple {
                         state = State::Code;
@@ -181,10 +187,10 @@ fn string_start(characters: &[char], index: usize, language: Language) -> Option
         Language::CStyle => &['"', '\'', '`'],
         Language::Css | Language::Hash => &['"', '\''],
     };
-    if !quotes.contains(&current) {
+    if !quotes.contains(&current) || (current == '\'' && is_apostrophe(characters, index)) {
         return None;
     }
-    let triple = language == Language::Hash
+    let triple = matches!(language, Language::Hash | Language::CStyle)
         && characters.get(index + 1) == Some(&current)
         && characters.get(index + 2) == Some(&current);
     let length = if triple { 3 } else { 1 };
@@ -195,6 +201,20 @@ fn string_start(characters: &[char], index: usize, language: Language) -> Option
         },
         length,
     ))
+}
+
+fn is_apostrophe(characters: &[char], index: usize) -> bool {
+    let follows_letter = index > 0 && characters[index - 1].is_alphabetic();
+    let ending: String = characters[index + 1..]
+        .iter()
+        .take(3)
+        .take_while(|&&character| is_word_char(character))
+        .map(char::to_ascii_lowercase)
+        .collect();
+    let closes = characters.get(index + 1 + ending.len()) == Some(&'\'');
+    follows_letter
+        && !closes
+        && matches!(ending.as_str(), "t" | "s" | "d" | "m" | "re" | "ve" | "ll")
 }
 
 fn rust_raw_start(characters: &[char], index: usize) -> Option<(State, usize)> {

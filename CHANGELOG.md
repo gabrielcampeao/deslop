@@ -3,6 +3,7 @@
 ## Unreleased
 
 * `humanize` now cleans prose next to a bare URL instead of leaving the whole line untouched.
+* `check` finds comments after an apostrophe in JSX text, YAML and other sources. One `don't` used to hide every comment below it.
 
 ## 1.2.0 (2026-12-17)
 
